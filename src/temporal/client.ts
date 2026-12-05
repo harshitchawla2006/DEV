@@ -1,5 +1,5 @@
 import { Client, Connection } from '@temporalio/client';
-import { config } from '../config';
+import { config, getTemporalConnectionOptions } from '../config';
 import { HotelOffer } from '../types';
 import { hotelAggregatorWorkflow } from './workflows';
 
@@ -7,7 +7,7 @@ let clientPromise: Promise<Client> | null = null;
 
 async function getTemporalClient(): Promise<Client> {
   if (!clientPromise) {
-    clientPromise = Connection.connect({ address: config.temporalAddress })
+    clientPromise = Connection.connect(getTemporalConnectionOptions())
       .then((connection) => new Client({ connection, namespace: config.temporalNamespace }))
       .catch((err) => {
         clientPromise = null;

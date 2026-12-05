@@ -33,7 +33,9 @@ async function bootstrap(): Promise<void> {
     console.log(`[Swagger] UI available at http://localhost:${config.port}/api-docs`);
   });
 
-  await startTemporalWorker();
+  startTemporalWorker().catch((err) => {
+    console.error('[Temporal Worker] Failed to connect:', err instanceof Error ? err.message : err);
+  });
 }
 
 bootstrap().catch((err) => {

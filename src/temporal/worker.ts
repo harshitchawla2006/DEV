@@ -1,5 +1,5 @@
 import { NativeConnection, Worker } from '@temporalio/worker';
-import { config } from '../config';
+import { config, getTemporalConnectionOptions } from '../config';
 import * as activities from './activities';
 
 function sleep(ms: number): Promise<void> {
@@ -15,9 +15,7 @@ export async function startTemporalWorker(): Promise<Worker> {
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      connection = await NativeConnection.connect({
-        address: config.temporalAddress,
-      });
+      connection = await NativeConnection.connect(getTemporalConnectionOptions());
       break;
     } catch (err) {
       if (attempt === maxAttempts) {

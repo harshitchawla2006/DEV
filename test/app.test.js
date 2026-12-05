@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const express = require('express');
 const swaggerUi = require('swagger-ui-express');
 
-const { config } = require('../dist/config');
+const { config, getTemporalConnectionOptions } = require('../dist/config');
 const redisModule = require('../dist/redis');
 const temporalClient = require('../dist/temporal/client');
 const { swaggerSpec } = require('../dist/swagger');
@@ -314,6 +314,34 @@ describe('Swagger UI & OpenAPI spec', () => {
     assert.equal(uiRes.status, 200);
     const html = await uiRes.text();
     assert.ok(html.includes('Swagger UI'));
+  });
+});
+
+describe('Temporal connection options', () => {
+  it('defaults to insecure local connection and enables TLS when apiKey is set', () => {
+    const prevApiKey = config.temporalApiKey;
+    const prevTls = config.temporalTls;
+    const prevAddr = config.temporalAddress;
+
+    try {
+      config.temporalAddress = 'localhost:7233';
+      config.temporalApiKey = undefined;
+      config.temporalTls = false;
+      assert.deepEqual(getTemporalConnectionOptions(), { address: 'localhost:7233' });
+
+      config.temporalAddress = 'us-west-2.aws.api.temporal.io:7233';
+      config.temporalApiKey = 'test-key';
+      config.temporalTls = true;
+      assert.deepEqual(getTemporalConnectionOptions(), {
+        address: 'us-west-2.aws.api.temporal.io:7233',
+        tls: true,
+        apiKey: 'test-key',
+      });
+    } finally {
+      config.temporalAddress = prevAddr;
+      config.temporalApiKey = prevApiKey;
+      config.temporalTls = prevTls;
+    }
   });
 });
 
